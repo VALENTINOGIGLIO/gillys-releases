@@ -49,3 +49,17 @@ Configurazione guidata:
 - **Provider AI esterni:** le richieste ai modelli AI passano ovviamente dai provider che colleghi tu (Antigravity, Anthropic/Claude, Google/Gemini, OpenAI/Codex), con il tuo account e secondo le loro policy.
 - **Accesso remoto on-demand:** spento di default, con scadenza automatica a 12 ore.
 - **Differenze su Windows:** l'uso quotidiano è quasi identico al Mac, ma l'integrazione con Calendario Apple è disponibile solo su macOS. Per il terminale Ubuntu su Windows servono WSL o Docker (altrimenti apre `cmd.exe`), e il terminale Windows usa pipe invece di un ConPTY completo (i comandi normali funzionano, ma app a schermo intero come `vim` no).
+
+## Architettura e dettagli tecnici
+
+- **App Desktop (Tauri v2 / Rust):** shell nativa per macOS (`aarch64`) e Windows (`x64`) con setup wizard automatico, controllo di integrità SHA-256, licenza offline firmata Ed25519, auto-updater firmato e gestione processi con Windows Job Object.
+- **Backend locale (Python / FastAPI / Cython):** gira su `127.0.0.1` con 13 router REST/SSE/WebSocket, hub WebSocket role-aware (`owner` / `guest` con redazione completa dei dati locali per gli ospiti), SQLite WAL + FTS5 BM25 per memoria e ricerca, e Co-Browser Playwright con guard anti-SSRF. Nelle build rilasciate il backend è compilato in moduli nativi Cython (`.so` su macOS, `.pyd` su Windows).
+- **Frontend SPA & shell multi-dispositivo:** TypeScript con lavagna GPU (`translate3d` + viewport culling a 60 FPS), contratto polimorfico `CardSurface`, CodeMirror 6, xterm.js, KaTeX e PDF.js. Interfacce dedicate Apple HIG per iPad (touch/Pencil e modalità Companion) e iPhone (Voice Orb e AirPods).
+- **Motore AI e voce:** supporto multi-provider (`Antigravity`, `Claude`, `Gemini`, `Codex`). TTS tramite Edge TTS (cloud), Kokoro (locale offline) e fallback di sistema (`say` su macOS, Windows SAPI su Windows). STT offline tramite `mlx-whisper` su Apple Silicon e `faster-whisper` su Windows.
+- **Estensibilità e sicurezza remota:** server MCP `cinema-director` (`32` tool), bridge Telegram opzionale con allowlist rigida su `chat_id` (default-deny), accesso remoto on-demand a 12 ore via `cloudflared` o Tailscale protetto da Cloudflare Access (JWKS RS256), Passkey WebAuthn, PIN monouso rate-limited e controlli CSRF/CSWSH.
+
+### Requisiti di sistema
+
+- **macOS:** Apple Silicon (`aarch64`), macOS 13 o successivo.
+- **Windows:** Windows 10 / 11 (`x64`); WSL 2 o Docker Desktop opzionali per usare il terminale Ubuntu.
+- **Mobile / Tablet:** iPadOS / iOS tramite browser o PWA da schermata Home.
