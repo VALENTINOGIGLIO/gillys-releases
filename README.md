@@ -9,7 +9,7 @@ Uso l'AI fin dai primi GPT, da quando andavo a scuola. Usandola tutti i giorni p
 
 Gilly's è l'ambiente che avrei voluto avere: uno spazio infinito pronto ad accogliere le tue idee, dove tu pensi, parli o scrivi codice, e l'AI orchestra le schede giuste sul momento.
 
-Il resto di questo README è pensato come manuale di riferimento.
+Il resto di questo README è pensato come guida rapida.
 
 ## Usare Gilly's in pratica
 
@@ -19,7 +19,7 @@ Per esempio: chiedi a Gilly's di spiegarti un algoritmo, disegnare il grafico in
 
 ### Continuare su iPad o iPhone
 
-Apri il pannello **Remoto** su Mac o Windows, attiva il **tunnel temporaneo** e apri il link o scansiona il QR dal telefono o dal tablet. Su iPad usi la lavagna con touch e Apple Pencil (o come schermo **Companion** affiancato al PC); su iPhone hai un'interfaccia essenziale pensata per voce e AirPods. Quando hai finito puoi chiudere il tunnel in un click, altrimenti si spegne da solo dopo 12 ore.
+Apri il pannello **Remoto** su Mac o Windows, attiva il collegamento temporaneo e apri il link o scansiona il QR dal telefono o dal tablet. Su iPad usi la lavagna con touch e Apple Pencil (o come schermo **Companion** affiancato al PC); su iPhone hai un'interfaccia essenziale pensata per voce e AirPods. Quando hai finito puoi chiudere il collegamento in un click, altrimenti si spegne da solo dopo 12 ore.
 
 ## Scarica e primo avvio (v2.1.6)
 
@@ -31,35 +31,33 @@ Al primo avvio il sistema può mostrare un avviso perché l'app è indipendente:
 
 Configurazione guidata:
 
-1. Apri Gilly's: il **Setup Wizard** installa in automatico i componenti necessari (`uv`, Node, `cloudflared`).
-2. Scegli il provider AI che usi già tra **Antigravity**, **Claude**, **Gemini** o **Codex**.
-3. Nella schermata di attivazione copia il tuo **Machine ID** (`GP-XXXX-XXXX-XXXX-XXXX`) e incolla il codice di sblocco (`GILLYS-1...`) legato al dispositivo.
+1. Apri Gilly's: la procedura guidata installa in automatico i componenti necessari senza farti usare il terminale.
+2. Collega il provider AI che usi già (**Antigravity**, **Claude**, **Gemini** o **Codex**).
+3. Nella schermata di attivazione copia il tuo **Machine ID** e inserisci il codice di attivazione ricevuto per il tuo dispositivo.
 
-## Cosa include la build attuale
+## Cosa puoi fare
 
-- **Lavagna infinita a 60 FPS** con schede interattive 2D/3D, formule LaTeX, PDF, Word, Excel, PowerPoint, video, note e annotazioni a mano libera. I file caricati dall'utente (foto, screenshot, PDF) restano integri.
-- **Voce bidirezionale e podcast:** sintesi vocale cloud (Edge TTS) o locale offline (Kokoro), trascrizione vocale offline (`mlx-whisper` su Apple Silicon, `faster-whisper` su Windows).
-- **Editor condiviso (CodeMirror 6)** con modifica ed evidenziazione live da parte dell'AI, esecuzione snippet, supporto SQL e terminale integrato.
-- **Co-browser integrato** nella lavagna per aprire e ispezionare pagine web senza uscire dall'app.
-- **Integrazioni opzionali:** server MCP `cinema-director` (32 tool), Obsidian, bridge Telegram privato con allowlist sul `chat_id`, e auto-updater firmato integrato.
+- **Lavagna infinita:** grafici interattivi 2D/3D, formule matematiche, PDF, documenti Office, video, note e annotazioni a mano libera. I file caricati dall'utente (foto, screenshot, PDF) restano integri.
+- **Voce bidirezionale e podcast:** parli e ascolti in modo fluido, con supporto sia online sia offline.
+- **Editor condiviso e terminale:** modifica ed evidenziazione live del codice insieme all'AI, esecuzione rapida, SQL e terminale integrato.
+- **Navigazione integrata:** apri e consulti pagine web direttamente sulla lavagna senza cambiare finestra.
+- **Aggiornamenti automatici:** l'app segnala e installa direttamente le nuove versioni.
 
-## Dati, provider esterni e limiti noti
+## Dati, provider esterni e note
 
-- **Esecuzione locale (`127.0.0.1`):** Gilly's non ha un server cloud che salva i tuoi file o legge le tue chat.
+- **Esecuzione sul tuo PC:** Gilly's gira in locale sul tuo dispositivo e non ha un server cloud proprietario che salva i tuoi file o legge le tue chat.
 - **Provider AI esterni:** le richieste ai modelli AI passano ovviamente dai provider che colleghi tu (Antigravity, Anthropic/Claude, Google/Gemini, OpenAI/Codex), con il tuo account e secondo le loro policy.
-- **Accesso remoto on-demand:** spento di default, con scadenza automatica a 12 ore.
-- **Differenze su Windows:** l'uso quotidiano è quasi identico al Mac, ma l'integrazione con Calendario Apple è disponibile solo su macOS. Per il terminale Ubuntu su Windows servono WSL o Docker (altrimenti apre `cmd.exe`), e il terminale Windows usa pipe invece di un ConPTY completo (i comandi normali funzionano, ma app a schermo intero come `vim` no).
+- **Accesso remoto on-demand:** spento di default, con spegnimento automatico dopo 12 ore.
+- **Nota Windows:** l'esperienza d'uso è praticamente identica al Mac. L'unica funzione esclusiva macOS è l'integrazione con Calendario Apple; su Windows il terminale Ubuntu richiede WSL o Docker (altrimenti usa il prompt di sistema).
 
-## Architettura e dettagli tecnici
+## Requisiti di sistema
 
-- **App Desktop (Tauri v2 / Rust):** shell nativa per macOS (`aarch64`) e Windows (`x64`) con setup wizard automatico, controllo di integrità SHA-256, licenza offline firmata Ed25519, auto-updater firmato e gestione processi con Windows Job Object.
-- **Backend locale (Python / FastAPI / Cython):** gira su `127.0.0.1` con 13 router REST/SSE/WebSocket, hub WebSocket role-aware (`owner` / `guest` con redazione completa dei dati locali per gli ospiti), SQLite WAL + FTS5 BM25 per memoria e ricerca, e Co-Browser Playwright con guard anti-SSRF. Nelle build rilasciate il backend è compilato in moduli nativi Cython (`.so` su macOS, `.pyd` su Windows).
-- **Frontend SPA & shell multi-dispositivo:** TypeScript con lavagna GPU (`translate3d` + viewport culling a 60 FPS), contratto polimorfico `CardSurface`, CodeMirror 6, xterm.js, KaTeX e PDF.js. Interfacce dedicate Apple HIG per iPad (touch/Pencil e modalità Companion) e iPhone (Voice Orb e AirPods).
-- **Motore AI e voce:** supporto multi-provider (`Antigravity`, `Claude`, `Gemini`, `Codex`). TTS tramite Edge TTS (cloud), Kokoro (locale offline) e fallback di sistema (`say` su macOS, Windows SAPI su Windows). STT offline tramite `mlx-whisper` su Apple Silicon e `faster-whisper` su Windows.
-- **Estensibilità e sicurezza remota:** server MCP `cinema-director` (`32` tool), bridge Telegram opzionale con allowlist rigida su `chat_id` (default-deny), accesso remoto on-demand a 12 ore via `cloudflared` o Tailscale protetto da Cloudflare Access (JWKS RS256), Passkey WebAuthn, PIN monouso rate-limited e controlli CSRF/CSWSH.
+- **macOS:** Apple Silicon, macOS 13 o successivo.
+- **Windows:** Windows 10 / 11 (64-bit); WSL 2 o Docker Desktop opzionali per il terminale Ubuntu.
+- **Mobile / Tablet:** iPadOS / iOS tramite browser o schermata Home.
 
-### Requisiti di sistema
+## Licenza e diritti
 
-- **macOS:** Apple Silicon (`aarch64`), macOS 13 o successivo.
-- **Windows:** Windows 10 / 11 (`x64`); WSL 2 o Docker Desktop opzionali per usare il terminale Ubuntu.
-- **Mobile / Tablet:** iPadOS / iOS tramite browser o PWA da schermata Home.
+© 2026 Valentino Giglio. Tutti i diritti riservati.
+
+Gilly's è software proprietario. Senza autorizzazione scritta dell'autore sono vietati la copia, la modifica, la redistribuzione, la vendita e l'uso non autorizzato del software, così come la decompilazione o il reverse engineering salvo nei limiti espressamente consentiti dalla legge applicabile. Il nome **Gilly's** è riservato.
